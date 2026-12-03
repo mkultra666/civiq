@@ -1,6 +1,1577 @@
-<!doctype html>
-<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Esta página se mudó — civIQ</title><meta name="description" content="Esta página cambió de dirección.">
-<!-- LANZAMIENTO: quitar noindex -->
-<link rel="canonical" href="https://mkultra666.github.io/civiq/comunicar/#radio"><meta http-equiv="refresh" content="0; url=/civiq/comunicar/#radio"><meta name="robots" content="noindex,nofollow"></head>
-<body><h1>Esta página se mudó.</h1><p><a href="/civiq/comunicar/#radio">Ir a la página nueva</a></p></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EZradio · Manual de uso</title>
+  <meta name="description" content="Manual completo de EZradio: automatización de radio con tandas programadas, playlists de Espotifai por horario, pisadores, programas ausentes y AUTO PLAY al volver la luz.">
+  <link rel="canonical" href="https://mkultra666.github.io/civiq/ezradio/">
+  <link rel="icon" href="favicon.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Nunito:wght@900&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --papel: #f1e7d2;
+      --papel-2: #e8dbc0;
+      --tinta: #231b14;
+      --tinta-2: #4a3d31;
+      --gris: #7a6b5c;
+      --naranja: #e2571c;
+      --mostaza: #e9a321;
+      --marron: #7a3b1d;
+      --crema: #fff8ea;
+      --frente: #1b1916;
+      --frente-2: #2a2723;
+      --metal: #b9b2a6;
+      --lcd: #ffb340;
+      --lcd-fondo: #2b1606;
+      --verde: #1db954;
+      --verde-ui: #2e9e4f;
+      --rojo-ui: #c0392b;
+      --cyan: #16c4dc;
+      --linea: rgba(35, 27, 20, .16);
+      --sombra: 0 2px 0 rgba(35,27,20,.25), 0 18px 40px rgba(35,27,20,.18);
+      --ancho: 1180px;
+      --titulo: "Archivo", "Arial Black", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 150px; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--tinta-2);
+      background-color: var(--papel);
+      /* grano de papel */
+      background-image:
+        radial-gradient(rgba(122, 59, 29, .05) 1px, transparent 1px),
+        radial-gradient(rgba(35, 27, 20, .04) 1px, transparent 1px);
+      background-size: 7px 7px, 11px 11px;
+      background-position: 0 0, 3px 5px;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    html, body { overflow-x: clip; }
+    a { color: var(--marron); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    strong { color: var(--tinta); }
+
+    /* ================= barra superior ================= */
+    .barra {
+      background: var(--tinta); color: var(--papel);
+      font-family: var(--mono); font-size: 13px; letter-spacing: .04em;
+    }
+    .barra-in {
+      max-width: var(--ancho); margin: 0 auto; padding: 9px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .barra a { color: var(--papel); text-decoration: none; }
+    .barra a:hover { color: var(--mostaza); }
+    .barra .acciones { display: flex; gap: 18px; }
+    .barra button { all: unset; cursor: pointer; }
+    .barra button:hover { color: var(--mostaza); }
+
+    /* ================= dial de FM (navegación) ================= */
+    .dial-wrap {
+      position: sticky; top: 0; z-index: 60;
+      background: linear-gradient(180deg, var(--frente-2), var(--frente));
+      border-bottom: 3px solid #0d0c0b;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .dial-in {
+      max-width: var(--ancho); margin: 0 auto; padding: 10px 20px;
+      display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center;
+    }
+    .lcd {
+      background: var(--lcd-fondo);
+      border: 2px solid #000; border-radius: 6px;
+      box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.08);
+      padding: 4px 14px; min-width: 250px;
+      font-family: "VT323", monospace; color: var(--lcd);
+      text-shadow: 0 0 6px rgba(255,179,64,.75);
+      line-height: 1;
+    }
+    .lcd .frec { font-size: 34px; letter-spacing: .02em; }
+    .lcd .frec small { font-size: 18px; margin-left: 4px; opacity: .8; }
+    .lcd .sec { font-size: 18px; text-transform: uppercase; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    .dial {
+      position: relative; height: 58px;
+      background: linear-gradient(180deg, #f6ecd4, #e4d3ad);
+      border: 2px solid #000; border-radius: 6px;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+    .dial::after {   /* vidrio */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 45%, rgba(0,0,0,.08));
+    }
+    .escala { position: absolute; inset: 0 14px; }
+    .escala .tick { position: absolute; bottom: 0; width: 1px; background: var(--tinta); height: 9px; }
+    .escala .tick.largo { height: 16px; width: 2px; }
+    .escala .num {
+      position: absolute; bottom: 17px; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--tinta);
+    }
+    .escala .est {
+      position: absolute; top: 5px; transform: translateX(-50%);
+      width: 13px; height: 13px; border-radius: 50%;
+      background: var(--naranja); border: 2px solid var(--tinta);
+      cursor: pointer; padding: 0;
+    }
+    .escala .est:hover, .escala .est.activa { background: var(--mostaza); transform: translateX(-50%) scale(1.25); }
+    .escala .est .tip {
+      position: absolute; top: -2px; left: 18px; white-space: nowrap; pointer-events: none;
+      font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--tinta);
+      background: var(--crema); border: 1px solid var(--tinta); padding: 0 5px; border-radius: 3px;
+      opacity: 0; transition: opacity .15s;
+    }
+    .escala .est:hover .tip { opacity: 1; }
+    .aguja {
+      position: absolute; top: 0; bottom: 0; width: 3px; left: 14px;
+      background: #d1201b; box-shadow: 0 0 8px rgba(209,32,27,.7);
+      transition: left .25s ease-out; pointer-events: none; z-index: 2;
+    }
+
+    /* ================= portada ================= */
+    .portada {
+      max-width: var(--ancho); margin: 0 auto; padding: 56px 20px 30px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center;
+    }
+    .sello {
+      display: inline-flex; gap: 10px; align-items: center;
+      font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--marron); border: 2px solid var(--marron); padding: 4px 12px; border-radius: 999px;
+      transform: rotate(-2deg);
+    }
+    .portada h1 {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 115%;
+      font-size: clamp(52px, 7vw, 100px); line-height: .85; letter-spacing: -.03em;
+      color: var(--tinta); margin: 22px 0 10px; text-transform: uppercase;
+    }
+    .portada h1 .ez { color: var(--naranja); }
+    .portada h1 .solucion {
+      display: block; margin-top: 10px; font-stretch: 85%; font-size: .42em; line-height: 1; letter-spacing: -.01em;
+      color: var(--tinta); background: var(--mostaza); padding: 8px 14px 6px; width: fit-content;
+      border: 3px solid var(--tinta); box-shadow: 5px 5px 0 var(--tinta); transform: rotate(-1.5deg);
+    }
+    .gancho { margin: 26px 0 6px; }
+    .pregunta {
+      margin: 0 0 8px; font-family: var(--titulo); font-weight: 900; font-stretch: 80%; text-transform: uppercase;
+      font-size: clamp(22px, 2.9vw, 36px); line-height: 1.02; letter-spacing: -.01em; color: var(--tinta);
+    }
+    .pregunta.dos { color: var(--marron); }
+    .bleh {
+      display: inline-block; margin: 6px 0 0; font-family: "VT323", monospace; font-size: 34px; line-height: 1;
+      color: var(--naranja); transform: rotate(-4deg);
+    }
+    .portada h1 { margin-top: 12px; }
+    .portada .bajada {
+      font-family: var(--titulo); font-stretch: 75%; font-weight: 800; text-transform: uppercase;
+      font-size: clamp(20px, 2.6vw, 28px); letter-spacing: .02em; color: var(--marron); margin: 0 0 18px;
+    }
+    .portada p.lead { font-size: 19px; margin: 0 0 22px; max-width: 560px; }
+    .rayas { display: flex; flex-direction: column; gap: 5px; width: 220px; margin: 0 0 24px; }
+    .rayas span { height: 7px; border-radius: 4px; }
+    .rayas span:nth-child(1) { background: var(--mostaza); }
+    .rayas span:nth-child(2) { background: var(--naranja); }
+    .rayas span:nth-child(3) { background: var(--marron); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+    .chips li {
+      font-family: var(--mono); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+      background: var(--crema); border: 2px solid var(--tinta); border-radius: 6px; padding: 3px 10px;
+      box-shadow: 2px 2px 0 var(--tinta);
+    }
+
+    /* equipo de radio de la portada */
+    .equipo {
+      background: linear-gradient(180deg, #3a2a1c, #24190f);   /* madera */
+      border-radius: 18px; padding: 16px; box-shadow: var(--sombra);
+      transform: rotate(1.2deg);
+    }
+    .equipo-frente {
+      background: linear-gradient(180deg, var(--frente-2), var(--frente));
+      border-radius: 10px; padding: 16px; border: 1px solid #000;
+    }
+    .equipo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 12px; }
+    .marca-equipo { display: flex; align-items: center; gap: 10px; color: var(--metal); }
+    .marca-equipo img { width: 42px; height: 42px; border-radius: 10px; background: #fff; padding: 3px; }
+    .marca-equipo b { font-family: var(--titulo); font-stretch: 125%; font-weight: 900; font-size: 22px; color: #efe7d6; letter-spacing: .02em; }
+    .marca-equipo small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .2em; }
+    .vu { display: flex; gap: 8px; }
+    .vu-m {
+      width: 74px; height: 44px; border-radius: 6px 6px 3px 3px; position: relative; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 120%, #fff4d6 0 55%, #f0d9a2 100%); border: 2px solid #000;
+    }
+    .vu-m::before {
+      content: "VU"; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--tinta);
+    }
+    .vu-m::after {
+      content: ""; position: absolute; top: 4px; left: 6px; right: 6px; height: 14px;
+      border-top: 2px solid var(--tinta); border-radius: 50% 50% 0 0;
+      box-shadow: inset -20px 0 0 -18px #d1201b;
+    }
+    .vu-m i {
+      position: absolute; bottom: -2px; left: 50%; width: 2px; height: 40px; background: #d1201b;
+      transform-origin: bottom center; transform: rotate(-40deg);
+      animation: vu 1.6s ease-in-out infinite alternate;
+    }
+    .vu-m:nth-child(2) i { animation-duration: 1.25s; animation-delay: -.4s; }
+    @keyframes vu {
+      0% { transform: rotate(-42deg); } 30% { transform: rotate(8deg); } 55% { transform: rotate(-12deg); }
+      80% { transform: rotate(22deg); } 100% { transform: rotate(-5deg); }
+    }
+    .pantalla {
+      border-radius: 6px; overflow: hidden; border: 2px solid #000;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+      position: relative;
+    }
+    .pantalla::after {   /* líneas de tubo */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.09) 0 1px, transparent 1px 3px);
+    }
+    .equipo-teclas { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .tecla {
+      font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--tinta); background: linear-gradient(180deg, #f4ede0, #cfc6b6);
+      border: 1px solid #000; border-radius: 4px; padding: 5px 10px; box-shadow: 0 3px 0 #000;
+    }
+    .tecla.on { background: linear-gradient(180deg, #ff8a4c, var(--naranja)); color: #fff; }
+
+    /* ================= LA POSTA ================= */
+    .posta {
+      background: var(--frente); color: #efe6d4; border-top: 4px solid var(--tinta); border-bottom: 4px solid var(--tinta);
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 6px);
+    }
+    .posta-in {
+      max-width: var(--ancho); margin: 0 auto; padding: 60px 20px;
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 50px; align-items: center;
+    }
+    .posta .sello { color: var(--mostaza); border-color: var(--mostaza); }
+    .posta h2 {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 105%; text-transform: uppercase;
+      font-size: clamp(30px, 4.4vw, 54px); line-height: .95; letter-spacing: -.02em; margin: 20px 0 18px; color: #fff4e0;
+    }
+    .posta h2 em { font-style: normal; color: var(--mostaza); }
+    .posta p { color: #d9ccb4; font-size: 18px; margin: 0 0 14px; max-width: 640px; }
+    .posta p b { color: #fff; }
+    .turnos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 30px; }
+    .turno {
+      background: #24201b; border: 2px solid #000; border-radius: 8px; padding: 12px 14px; position: relative;
+    }
+    .turno .h { font-family: "VT323", monospace; font-size: 24px; line-height: 1; color: var(--lcd); text-shadow: 0 0 6px rgba(255,179,64,.6); }
+    .turno .t { font-family: var(--titulo); font-weight: 800; font-stretch: 90%; text-transform: uppercase; font-size: 15px; color: #fff4e0; margin-top: 6px; line-height: 1.15; }
+    .turno .d { font-size: 13.5px; color: #b8aa92; margin-top: 4px; line-height: 1.4; }
+    .turno.ez { background: var(--naranja); }
+    .turno.ez .h { color: #fff3c4; text-shadow: none; }
+    .turno.ez .d { color: #ffe6d4; }
+    .chaval {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 100%; text-transform: uppercase;
+      font-size: clamp(22px, 2.6vw, 30px); line-height: 1.05; color: #fff4e0; margin: 0 0 18px;
+    }
+    .chaval span { color: var(--mostaza); }
+
+    /* el botonazo */
+    .botonazo-caja { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .botonazo-base {
+      width: min(300px, 78vw); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 40%, #3b352e, #151310 70%);
+      border: 4px solid #000; box-shadow: 0 14px 0 #000, 0 30px 60px rgba(0,0,0,.5);
+      position: relative;
+    }
+    .botonazo-base::before {   /* tornillos */
+      content: ""; position: absolute; inset: 14px; border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 4%, #8d857a 0 5px, transparent 6px),
+        radial-gradient(circle at 50% 96%, #8d857a 0 5px, transparent 6px),
+        radial-gradient(circle at 4% 50%, #8d857a 0 5px, transparent 6px),
+        radial-gradient(circle at 96% 50%, #8d857a 0 5px, transparent 6px);
+    }
+    .botonazo {
+      width: 72%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #000; cursor: pointer;
+      background: radial-gradient(circle at 38% 30%, #ff7a6e, #e0261b 45%, #9e140c 100%);
+      box-shadow: 0 16px 0 #6d0d07, 0 18px 0 #000, inset 0 -10px 20px rgba(0,0,0,.25), inset 0 8px 16px rgba(255,255,255,.25);
+      color: #fff; font-family: var(--titulo); font-weight: 900; font-stretch: 112%; text-transform: uppercase;
+      font-size: clamp(18px, 2.2vw, 24px); line-height: 1; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(0,0,0,.35);
+      transition: transform .08s, box-shadow .08s; position: relative; top: -10px;
+    }
+    .botonazo small { display: block; font-family: var(--mono); font-weight: 600; font-size: 11px; letter-spacing: .16em; margin-top: 6px; opacity: .9; }
+    .botonazo:active, .botonazo.apretado { transform: translateY(14px); box-shadow: 0 2px 0 #6d0d07, 0 4px 0 #000, inset 0 -6px 14px rgba(0,0,0,.3); }
+    .botonazo-cartel {
+      font-family: "VT323", monospace; font-size: 26px; color: var(--lcd); text-shadow: 0 0 6px rgba(255,179,64,.7);
+      background: var(--lcd-fondo); border: 2px solid #000; border-radius: 6px; padding: 4px 16px; min-width: 250px; text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .posta-in { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+      .botonazo-caja { order: -1; }
+    }
+    @media (max-width: 600px) {
+      .turnos { grid-template-columns: 1fr; }
+      .posta-in { padding: 46px 16px; }
+    }
+    @media print { .posta .botonazo-caja { display: none; } }
+
+    /* ================= estructura ================= */
+    .cuerpo {
+      max-width: var(--ancho); margin: 0 auto; padding: 40px 20px 80px;
+      display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 52px;
+    }
+    .presets { position: sticky; top: 150px; align-self: start; }
+    .presets-caja {
+      background: linear-gradient(180deg, var(--frente-2), var(--frente));
+      border-radius: 12px; padding: 14px; border: 2px solid #000; box-shadow: var(--sombra);
+    }
+    .presets h2 {
+      font-family: var(--mono); font-size: 11px; letter-spacing: .24em; color: var(--metal);
+      margin: 0 0 10px; text-transform: uppercase; display: flex; justify-content: space-between;
+    }
+    .presets ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; counter-reset: p; }
+    .presets li { counter-increment: p; }
+    .presets a {
+      display: flex; gap: 9px; align-items: center; text-decoration: none;
+      font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase;
+      color: var(--tinta); background: linear-gradient(180deg, #f4ede0, #cfc6b6);
+      border: 1px solid #000; border-radius: 4px; padding: 5px 8px; box-shadow: 0 3px 0 #000;
+      transition: transform .08s, box-shadow .08s;
+    }
+    .presets a::before {
+      content: counter(p, decimal-leading-zero);
+      font-family: "VT323", monospace; font-size: 17px; line-height: 1; color: var(--marron);
+    }
+    .presets a:hover { background: linear-gradient(180deg, #fff6e6, #ddd3c1); }
+    .presets a.activo {
+      transform: translateY(2px); box-shadow: 0 1px 0 #000;
+      background: linear-gradient(180deg, #ff8a4c, var(--naranja)); color: #fff;
+    }
+    .presets a.activo::before { color: #fff2c9; }
+
+    main section { margin-bottom: 84px; }
+    .cabeza { margin-bottom: 22px; }
+
+    /* secciones que se pliegan (las arma el script; sin script se ve todo abierto) */
+    .herramientas { display: flex; gap: 10px; justify-content: flex-end; margin: 0 0 18px; flex-wrap: wrap; }
+    .herramientas button, .plegar {
+      font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--tinta); background: linear-gradient(180deg, #fbf6ec, #d9cfbd); cursor: pointer;
+      border: 2px solid var(--tinta); border-radius: 6px; padding: 6px 12px; box-shadow: 0 3px 0 var(--tinta);
+    }
+    .herramientas button:active, .plegar:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--tinta); }
+    main section.plegable { margin-bottom: 14px; }
+    main section.plegable.abierta { margin-bottom: 56px; }
+    .plegable > .cabeza {
+      cursor: pointer; margin: 0; padding: 14px 18px; border: 2px solid var(--tinta); border-radius: 10px;
+      background: var(--crema); box-shadow: 4px 4px 0 var(--tinta);
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lado boton" "titulo boton";
+      column-gap: 16px; align-items: center; transition: background .15s;
+    }
+    .plegable > .cabeza:hover { background: #fffdf6; }
+    .plegable > .cabeza .lado { grid-area: lado; }
+    .plegable > .cabeza h2 { grid-area: titulo; font-size: clamp(24px, 3vw, 36px); margin-top: 4px; }
+    .plegable > .cabeza .plegar { grid-area: boton; white-space: nowrap; }
+    .plegable.abierta > .cabeza { background: var(--tinta); box-shadow: 4px 4px 0 var(--naranja); }
+    .plegable.abierta > .cabeza h2 { color: var(--papel); }
+    .plegable.abierta > .cabeza .plegar { background: linear-gradient(180deg, #ff8a4c, var(--naranja)); color: #fff; }
+    .plegable > .contenido { display: none; padding-top: 26px; }
+    .plegable.abierta > .contenido { display: block; }
+    .cabeza .lado {
+      font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--naranja); display: flex; align-items: center; gap: 10px;
+    }
+    .cabeza .lado::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--naranja) 0 6px, transparent 6px 10px); }
+    main h2 {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 112%; text-transform: uppercase;
+      font-size: clamp(32px, 4.4vw, 50px); line-height: .95; letter-spacing: -.02em;
+      color: var(--tinta); margin: 8px 0 0;
+    }
+    main h3 {
+      font-family: var(--titulo); font-weight: 800; font-stretch: 90%; text-transform: uppercase;
+      font-size: 21px; letter-spacing: .01em; color: var(--marron); margin: 34px 0 10px;
+    }
+    main ul, main ol { padding-left: 22px; }
+    main li { margin: 6px 0; }
+    .intro { font-size: 19px; }
+
+    /* capturas en monitor de época */
+    figure { margin: 28px 0; }
+    .monitor {
+      display: block; text-decoration: none; cursor: zoom-in;
+      background: linear-gradient(180deg, #e9e0cc, #cfc3a8);
+      border-radius: 16px; padding: 14px 14px 30px; position: relative;
+      border: 2px solid var(--tinta); box-shadow: var(--sombra);
+    }
+    .monitor::after {   /* led y marca */
+      content: "EZ-1000"; position: absolute; bottom: 7px; right: 16px;
+      font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .2em; color: var(--gris);
+    }
+    .monitor::before {
+      content: ""; position: absolute; bottom: 11px; left: 18px; width: 8px; height: 8px; border-radius: 50%;
+      background: #3ddc6b; box-shadow: 0 0 6px #3ddc6b;
+    }
+    .monitor .vidrio { border-radius: 8px; overflow: hidden; border: 2px solid #111; position: relative; background: #15171c; }
+    .monitor .vidrio::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+                  radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.18));
+    }
+    .monitor:hover { transform: translateY(-2px); }
+    figure.angosta .monitor { max-width: 640px; }
+    figure.media .monitor { max-width: 720px; }
+    figcaption {
+      font-family: var(--mono); font-size: 13px; color: var(--gris); margin-top: 12px;
+    }
+    figcaption::before { content: "▲ "; color: var(--naranja); }
+
+    /* pasos como teclas */
+    .pasos { counter-reset: paso; list-style: none; padding: 0; }
+    .pasos > li {
+      counter-increment: paso; position: relative; padding: 16px 18px 16px 70px; margin: 14px 0;
+      background: var(--crema); border: 2px solid var(--tinta); border-radius: 10px; box-shadow: 4px 4px 0 var(--tinta);
+    }
+    .pasos > li::before {
+      content: counter(paso); position: absolute; left: 14px; top: 13px; width: 40px; height: 36px;
+      display: grid; place-items: center; font-family: "VT323", monospace; font-size: 30px; line-height: 1;
+      color: var(--lcd); background: var(--lcd-fondo); border: 2px solid #000; border-radius: 5px;
+      text-shadow: 0 0 6px rgba(255,179,64,.7);
+    }
+
+    /* notas tipo papel con cinta */
+    .nota {
+      position: relative; margin: 30px 0; padding: 20px 22px 16px;
+      background: var(--crema); border: 2px solid var(--tinta); border-radius: 4px;
+      box-shadow: 4px 4px 0 var(--tinta);
+    }
+    .nota::before {
+      position: absolute; top: -13px; left: 18px; padding: 2px 12px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em;
+      border: 2px solid var(--tinta); border-radius: 3px; transform: rotate(-2deg);
+    }
+    .nota.tip::before { content: "DATO"; background: var(--mostaza); color: var(--tinta); }
+    .nota.ojo { background: #ffeede; }
+    .nota.ojo::before { content: "¡OJO!"; background: var(--naranja); color: #fff; }
+    .nota.clave { background: #eaf6e6; }
+    .nota.clave::before { content: "TRANQUI"; background: #3c9a52; color: #fff; }
+    .nota p { margin: 0; }
+    .nota p + p { margin-top: 8px; }
+
+    /* tarjetas tipo cassette */
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 24px 0; }
+    .cassette {
+      background: var(--frente); border-radius: 12px; padding: 10px; border: 2px solid #000; box-shadow: var(--sombra);
+    }
+    .cassette .etiqueta {
+      background: var(--crema); border-radius: 6px; padding: 12px 14px 10px; position: relative;
+      background-image: linear-gradient(transparent 26px, rgba(226,87,28,.35) 26px, rgba(226,87,28,.35) 28px, transparent 28px);
+    }
+    .cassette h4 {
+      font-family: var(--titulo); font-weight: 800; font-stretch: 90%; text-transform: uppercase;
+      font-size: 16px; margin: 0 0 8px; color: var(--tinta); letter-spacing: .02em;
+    }
+    .cassette p { margin: 0; font-size: 15px; }
+    .cassette .ruedas { display: flex; justify-content: center; gap: 44px; padding: 10px 0 2px; }
+    .cassette .ruedas span {
+      width: 22px; height: 22px; border-radius: 50%; background: #e9e0cc; border: 3px solid #000;
+      background-image: repeating-conic-gradient(#000 0 10deg, transparent 10deg 60deg);
+    }
+    .cassette:hover .ruedas span { animation: girar 1.2s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+    table { width: 100%; border-collapse: collapse; background: var(--crema); margin: 22px 0; font-size: 15px; border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
+    th, td { text-align: left; padding: 11px 15px; border-bottom: 1px dashed var(--linea); vertical-align: top; }
+    th { background: var(--tinta); color: var(--papel); font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    .tabla-scroll { overflow-x: auto; padding: 0 6px 6px 0; }
+
+    kbd {
+      font-family: var(--mono); font-weight: 600; font-size: .8em; color: var(--tinta);
+      background: linear-gradient(180deg, #fbf6ec, #d9cfbd); border: 1px solid var(--tinta);
+      border-radius: 5px; padding: 1px 7px; box-shadow: 0 2px 0 var(--tinta); white-space: nowrap;
+    }
+    .ui {
+      display: inline-block; font-weight: 600; font-size: .86em; padding: 1px 9px; border-radius: 6px;
+      background: #2a2e38; color: #e8e8e8; white-space: nowrap; font-family: "IBM Plex Sans", sans-serif;
+    }
+    .ui.verde { background: var(--verde-ui); color: #fff; }
+    .ui.rojo { background: var(--rojo-ui); color: #fff; }
+    code { font-family: var(--mono); font-size: .86em; background: var(--papel-2); padding: 1px 6px; border-radius: 4px; word-break: break-word; }
+
+    /* Espotifai: pastilla verde con disquito */
+    .espotifai {
+      display: inline-flex; align-items: center; gap: .32em; vertical-align: -0.12em;
+      font-family: "Nunito", "Arial Rounded MT Bold", sans-serif; font-weight: 900; letter-spacing: -.01em;
+      background: #121212; color: var(--verde); padding: .05em .55em .08em .3em; border-radius: 999px;
+      font-size: .95em; line-height: 1.2; white-space: nowrap;
+    }
+    .espotifai::before {
+      content: ""; width: 1em; height: 1em; border-radius: 50%; flex: none;
+      background:
+        radial-gradient(circle, #121212 0 12%, var(--verde) 13% 30%, #121212 31% 36%, #0e7a37 37% 52%, #121212 53% 58%, #0e7a37 59% 74%, #121212 75%);
+    }
+    h2 .espotifai, h3 .espotifai { font-size: .9em; vertical-align: .05em; }
+
+    /* recetas y problemas */
+    details {
+      background: var(--crema); border: 2px solid var(--tinta); border-radius: 8px; margin: 12px 0;
+      box-shadow: 3px 3px 0 var(--tinta);
+    }
+    summary {
+      cursor: pointer; padding: 14px 18px; font-weight: 700; color: var(--tinta); list-style: none;
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "▶"; font-size: 12px; color: var(--naranja); transition: transform .15s; flex: none;
+    }
+    details[open] summary::after { transform: rotate(90deg); }
+    details[open] { box-shadow: 1px 1px 0 var(--tinta); transform: translate(2px, 2px); }
+    details > div { padding: 0 18px 14px; border-top: 1px dashed var(--linea); }
+    details > div p { margin: 12px 0 0; }
+
+    /* grilla del día */
+    .grilla-dia {
+      background: var(--frente); border-radius: 12px; border: 2px solid #000; box-shadow: var(--sombra);
+      padding: 10px; margin: 24px 0;
+    }
+    .grilla-dia .fila {
+      display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: start;
+      padding: 11px 14px; border-bottom: 1px dashed rgba(255,255,255,.1);
+    }
+    .grilla-dia .fila:last-child { border-bottom: 0; }
+    .grilla-dia .hora {
+      font-family: "VT323", monospace; font-size: 26px; line-height: 1; color: var(--lcd);
+      text-shadow: 0 0 6px rgba(255,179,64,.65);
+    }
+    .grilla-dia p { margin: 0; color: #e7dfd0; }
+    .grilla-dia strong { color: #fff; }
+    .grilla-dia small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #a8998a; margin-top: 3px; }
+
+    /* soporte */
+    .soporte {
+      background: var(--naranja); color: #fff; border: 2px solid var(--tinta); border-radius: 14px; box-shadow: 6px 6px 0 var(--tinta);
+      padding: 34px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.06) 0 14px, transparent 14px 28px);
+    }
+    .soporte h2 { color: #fff; margin: 0 0 6px; }
+    .soporte p { color: #fff3e8; margin: 0; max-width: 560px; }
+    .boton {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font-family: var(--mono); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--tinta); background: linear-gradient(180deg, #fff6e6, #e9dcc3);
+      border: 2px solid var(--tinta); border-radius: 8px; padding: 12px 18px; box-shadow: 0 4px 0 var(--tinta);
+    }
+    .boton:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--tinta); }
+
+    .pie {
+      background: var(--tinta); color: var(--metal); text-align: center; padding: 26px 20px;
+      font-family: var(--mono); font-size: 13px; letter-spacing: .04em;
+    }
+    .pie a { color: var(--mostaza); }
+    .pie .rayas { margin: 0 auto 14px; width: 160px; }
+
+    /* visor */
+    .visor {
+      position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out; background: rgba(20, 15, 10, .92);
+    }
+    .visor.abierto { display: flex; }
+    .visor img { max-width: 100%; max-height: 100%; border-radius: 10px; border: 3px solid #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+
+    .indice-movil { display: none; }
+
+    /* ================= EL COMBO (landing de servicios) ================= */
+    .combo {
+      position: relative; overflow: hidden; color: #f3ead8;
+      background:
+        radial-gradient(1200px 500px at 85% -10%, rgba(226,87,28,.35), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(233,163,33,.22), transparent 60%),
+        #17120d;
+      border-top: 4px solid var(--tinta);
+    }
+    .combo::before {   /* rayos de sol setentosos */
+      content: ""; position: absolute; inset: -40% -20% auto auto; width: 900px; height: 900px; pointer-events: none;
+      background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(233,163,33,.07) 0 6deg, transparent 6deg 18deg);
+      border-radius: 50%; animation: rayos 90s linear infinite;
+    }
+    @keyframes rayos { to { transform: rotate(360deg); } }
+    .led {
+      background: #0b0806; border-bottom: 3px solid #000; overflow: hidden; white-space: nowrap;
+      font-family: "VT323", monospace; font-size: 30px; color: var(--lcd); text-shadow: 0 0 8px rgba(255,179,64,.85);
+      padding: 6px 0; position: relative;
+    }
+    .led::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle, transparent 55%, rgba(0,0,0,.55) 56%) 0 0 / 4px 4px;
+    }
+    .led-pista { display: inline-block; animation: marquesina 28s linear infinite; animation-delay: -9s; padding-left: 100%; }
+    .led-pista span { margin: 0 26px; }
+    @keyframes marquesina { to { transform: translateX(-100%); } }
+
+    .combo-in { position: relative; max-width: var(--ancho); margin: 0 auto; padding: 70px 20px 84px; }
+    .combo .sello { color: var(--mostaza); border-color: var(--mostaza); }
+    .combo h2 {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 112%; text-transform: uppercase;
+      font-size: clamp(38px, 6.4vw, 84px); line-height: .9; letter-spacing: -.02em; margin: 22px 0 18px; color: #fff4e0;
+    }
+    .combo h2 .q { display: block; }
+    .combo h2 .q:nth-child(2) { color: var(--mostaza); }
+    .combo h2 .q:nth-child(3) { color: var(--naranja); }
+    .combo .bajada-combo { font-size: 20px; max-width: 700px; color: #e6d8bf; margin: 0 0 46px; }
+    .combo .bajada-combo b { color: #fff; }
+
+    .productos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; align-items: end; }
+    .producto { text-align: left; }
+    .producto h3 {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 100%; text-transform: uppercase;
+      font-size: 24px; margin: 22px 0 6px; color: #fff4e0; letter-spacing: .01em;
+    }
+    .producto p { margin: 0; color: #d6c7ad; font-size: 15.5px; }
+    .producto ul { margin: 10px 0 0; padding: 0; list-style: none; }
+    .producto li { font-size: 14.5px; color: #e6d8bf; padding-left: 20px; position: relative; margin: 4px 0; }
+    .producto li::before { content: "✦"; position: absolute; left: 0; color: var(--mostaza); }
+
+    /* maqueta: navegador retro */
+    .navegador {
+      background: #efe6d2; border: 3px solid #000; border-radius: 10px; box-shadow: 8px 8px 0 #000; overflow: hidden;
+      transform: rotate(-2deg);
+    }
+    .nav-barra { background: #2a2420; display: flex; gap: 6px; align-items: center; padding: 8px 10px; }
+    .nav-barra i { width: 10px; height: 10px; border-radius: 50%; background: #e2571c; }
+    .nav-barra i:nth-child(2) { background: #e9a321; } .nav-barra i:nth-child(3) { background: #6aa84f; }
+    .nav-barra span { margin-left: 8px; flex: 1; background: #120f0c; color: #cbbd9f; font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+    .sitio { padding: 16px; background: linear-gradient(160deg, #e2571c, #7a3b1d); color: #fff; min-height: 196px; position: relative; }
+    .sitio .s-logo { font-family: var(--titulo); font-weight: 900; font-stretch: 112%; font-size: 26px; line-height: .9; text-transform: uppercase; }
+    .sitio .s-logo small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .2em; font-weight: 600; opacity: .85; margin-top: 4px; }
+    .sitio .s-vivo {
+      margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--tinta);
+      font-weight: 800; font-size: 13px; padding: 7px 14px; border-radius: 999px; box-shadow: 0 3px 0 #000;
+    }
+    .sitio .s-vivo::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e0261b; animation: latido 1.2s ease-in-out infinite; }
+    @keyframes latido { 50% { opacity: .2; transform: scale(.7); } }
+    .sitio .s-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; }
+    .sitio .s-grilla span { height: 34px; border-radius: 5px; background: rgba(255,255,255,.22); }
+    .sitio .s-grilla span:nth-child(2) { background: rgba(255,255,255,.35); }
+
+    /* maqueta: cartel AL AIRE + ondas */
+    .aire {
+      background: #0f0c09; border: 3px solid #000; border-radius: 12px; box-shadow: 8px 8px 0 #000; padding: 22px 18px 18px;
+      min-height: 236px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .cartel {
+      font-family: var(--titulo); font-weight: 900; font-stretch: 125%; font-size: 30px; letter-spacing: .06em;
+      color: #ff3b2f; border: 3px solid #ff3b2f; border-radius: 8px; padding: 4px 16px;
+      text-shadow: 0 0 10px rgba(255,59,47,.9), 0 0 24px rgba(255,59,47,.6);
+      box-shadow: 0 0 18px rgba(255,59,47,.45), inset 0 0 14px rgba(255,59,47,.35);
+      animation: neon 3.2s infinite;
+    }
+    @keyframes neon { 0%, 18%, 22%, 60%, 100% { opacity: 1; } 20%, 61% { opacity: .45; } }
+    .ondas { display: flex; gap: 5px; align-items: center; height: 82px; }
+    .ondas i { width: 7px; height: 40px; border-radius: 4px; background: linear-gradient(180deg, var(--mostaza), var(--naranja)); animation: onda 1s ease-in-out infinite alternate; }
+    .ondas i:nth-child(odd) { animation-duration: .8s; }
+    .ondas i:nth-child(3n) { animation-duration: 1.3s; }
+    .ondas i:nth-child(4n) { animation-delay: -.5s; }
+    @keyframes onda { from { height: 10px; } to { height: 78px; } }
+    .aire small { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: #a8998a; }
+
+    /* maqueta: celular con la app */
+    .celu {
+      width: 210px; margin: 0 auto; background: #0d0b09; border: 3px solid #000; border-radius: 34px; padding: 10px;
+      box-shadow: 8px 8px 0 #000; transform: rotate(3deg);
+    }
+    .celu-pantalla {
+      border-radius: 24px; overflow: hidden; padding: 30px 16px 18px; text-align: center; position: relative;
+      background: linear-gradient(180deg, #2b1a10, #120d09);
+    }
+    .celu-pantalla::before { content: ""; position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 60px; height: 8px; border-radius: 6px; background: #000; }
+    .disco {
+      width: 118px; height: 118px; border-radius: 50%; margin: 0 auto 14px; position: relative;
+      background: repeating-radial-gradient(circle, #1a1410 0 2px, #261d16 2px 4px);
+      box-shadow: 0 0 0 3px #000, 0 10px 30px rgba(226,87,28,.35);
+      animation: girar 3.5s linear infinite;
+    }
+    .disco::after {
+      content: "98.1"; position: absolute; inset: 34px; border-radius: 50%; background: var(--naranja);
+      display: grid; place-items: center; font-family: var(--titulo); font-weight: 900; font-size: 15px; color: #fff;
+    }
+    .celu .estacion { font-family: var(--titulo); font-weight: 900; font-stretch: 110%; text-transform: uppercase; color: #fff; font-size: 17px; line-height: 1; }
+    .celu .estacion small { display: block; font-family: var(--mono); font-weight: 500; font-size: 10px; letter-spacing: .14em; color: #c9b896; margin-top: 5px; }
+    .celu .controles { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 16px; color: #c9b896; font-size: 16px; }
+    .celu .play {
+      width: 50px; height: 50px; border-radius: 50%; background: var(--mostaza); color: var(--tinta);
+      display: grid; place-items: center; font-size: 18px; box-shadow: 0 4px 0 #000;
+    }
+    .tiendas { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+    .tiendas span {
+      font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      color: #fff4e0; border: 2px solid #fff4e0; border-radius: 6px; padding: 3px 9px;
+    }
+
+    .suma {
+      display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+      margin: 64px 0 0; font-family: var(--titulo); font-weight: 900; font-stretch: 112%; text-transform: uppercase;
+      font-size: clamp(20px, 3vw, 32px); color: #fff4e0;
+    }
+    .suma .op { color: var(--mostaza); font-size: 1.3em; line-height: 1; }
+    .suma .total {
+      background: var(--naranja); color: #fff; padding: 6px 18px; border-radius: 10px; border: 3px solid #000;
+      box-shadow: 5px 5px 0 #000; transform: rotate(-2deg);
+    }
+    .cta-combo {
+      margin-top: 52px; display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: center; text-align: center;
+    }
+    .telegram {
+      display: inline-flex; align-items: center; gap: 14px; text-decoration: none;
+      background: #2aa3dc; color: #fff; border: 3px solid #000; border-radius: 14px; padding: 14px 26px;
+      box-shadow: 0 6px 0 #000; font-weight: 800; font-size: 19px; transition: transform .08s, box-shadow .08s;
+    }
+    .telegram:hover { transform: translateY(3px); box-shadow: 0 3px 0 #000; }
+    .telegram svg { width: 30px; height: 30px; flex: none; }
+    .telegram small { display: block; font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .08em; opacity: .9; }
+    .cta-combo .nota-cta { font-family: var(--mono); font-size: 13px; color: #c9b896; letter-spacing: .04em; max-width: 280px; text-align: left; }
+
+    @media (max-width: 960px) {
+      .productos { grid-template-columns: 1fr; gap: 54px; max-width: 460px; margin: 0 auto; }
+      .navegador, .celu { transform: none; }
+    }
+    @media (max-width: 600px) {
+      .combo-in { padding: 52px 16px 64px; }
+      .led { font-size: 24px; }
+      .telegram { font-size: 17px; padding: 12px 18px; }
+      .cta-combo .nota-cta { text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .combo::before, .led-pista, .ondas i, .disco, .cartel, .sitio .s-vivo::before { animation: none; }
+    }
+    @media print { .combo { display: none; } }
+
+    @media (max-width: 960px) {
+      .portada { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+      .cuerpo { grid-template-columns: minmax(0, 1fr) !important; }
+      .equipo { transform: none; }
+      .cuerpo { grid-template-columns: 1fr; gap: 0; }
+      .presets { display: none; }
+      .indice-movil { display: block; margin-bottom: 26px; }
+      .indice-movil ol { padding: 4px 14px 14px !important; }
+      .indice-movil ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; counter-reset: p; }
+      .indice-movil li { counter-increment: p; }
+      .indice-movil a {
+        display: flex; gap: 8px; text-decoration: none; font-family: var(--mono); font-size: 12px; font-weight: 600;
+        text-transform: uppercase; color: var(--tinta); background: var(--crema); border: 2px solid var(--tinta);
+        border-radius: 6px; padding: 6px 8px; box-shadow: 2px 2px 0 var(--tinta);
+      }
+      .indice-movil a::before { content: counter(p, decimal-leading-zero); color: var(--naranja); }
+      .lcd { min-width: 0; }
+      .lcd .sec { max-width: 150px; }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      html { scroll-padding-top: 130px; }
+      .barra .acciones .opcional { display: none; }
+      .dial-in { grid-template-columns: 1fr; gap: 8px; padding: 8px 16px; }
+      .lcd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 3px 10px; }
+      .lcd .frec { font-size: 26px; }
+      .dial { height: 46px; }
+      .escala .num { display: none; }
+      .escala .num.par { display: block; font-size: 10px; }
+      .indice-movil ol { grid-template-columns: 1fr; }
+      .vu { display: none; }
+      .pasos > li { padding-left: 64px; }
+      .grilla-dia .fila { grid-template-columns: 1fr; gap: 4px; }
+      .soporte { padding: 24px; }
+      .portada h1 { font-stretch: 100%; font-size: 15vw; }
+      .barra-in { font-size: 12px; }
+      .lcd .sec { max-width: 52vw; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .vu-m i, .cassette:hover .ruedas span { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      .barra, .dial-wrap, .presets, .indice-movil, .visor, .equipo { display: none !important; }
+      body { background: #fff; font-size: 11.5pt; }
+      .portada, .cuerpo { display: block; padding: 0; }
+      main section { margin-bottom: 30px; }
+      .plegable > .contenido { display: block !important; }
+      .plegar, .herramientas { display: none !important; }
+      .plegable > .cabeza { border: 0; box-shadow: none; padding: 0; background: none !important; }
+      .plegable > .cabeza h2 { color: var(--tinta) !important; }
+      figure, .nota, .pasos > li, details { break-inside: avoid; }
+      details > div { display: block; }
+      .monitor, .nota, .pasos > li, table, details, .cassette { box-shadow: none; }
+    }
+  </style>
+<meta name="robots" content="noindex,nofollow"></head>
+
+<body>
+
+  <div class="barra">
+    <div class="barra-in">
+      <a href="/civiq/">← Andueza Comunicación</a>
+      <div class="acciones">
+        <a href="#combo" style="color:var(--mostaza)">★ Página + App para tu radio</a>
+        <button class="opcional" onclick="window.print()">⎙ Imprimir / PDF</button>
+        <a href="#soporte">☎ Soporte</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- dial de FM: la aguja sigue la lectura; cada punto es una sección -->
+  <div class="dial-wrap">
+    <div class="dial-in">
+      <div class="lcd" aria-live="polite">
+        <div class="frec"><span id="lcdFrec">88.0</span><small>MHz</small></div>
+        <div class="sec" id="lcdSec">EZradio · manual</div>
+      </div>
+      <div class="dial" aria-label="Dial de secciones">
+        <div class="escala" id="escala">
+          <div class="aguja" id="aguja"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="portada">
+    <div>
+      <span class="sello">● Manual de uso · versión 2.1</span>
+      <div class="gancho">
+        <p class="pregunta">¿Tu operador es un faking vago madafaka?</p>
+        <p class="pregunta dos">¿Te quiere cobrar como si operara David Guetta?</p>
+        <p class="pregunta">¿Tu operador cree que es un ser humano y que puede dormir?</p>
+        <p class="bleh">Bleh....</p>
+      </div>
+      <h1><span class="ez">EZ</span>radio <span class="solucion">te la soluciona, papu.</span></h1>
+      <p class="bajada">Tu radio en piloto automático</p>
+      <div class="rayas" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="lead">
+        Las tandas salen solas a su hora, la música de <span class="espotifai">Espotifai</span> cambia según el día y la franja,
+        los pisadores suenan encima de la música y, si se corta la luz, al volver la radio sigue al aire sola.
+        Acá está todo lo que necesitás para manejarla.
+      </p>
+      <ul class="chips">
+        <li>Tandas</li><li>Playlists por horario</li><li>Pisadores</li><li>Ausentes</li><li>AUTO PLAY</li><li>Fade</li>
+      </ul>
+    </div>
+
+    <div class="equipo" aria-hidden="true">
+      <div class="equipo-frente">
+        <div class="equipo-top">
+          <div class="marca-equipo">
+            <img src="icono.png" alt="" width="42" height="42">
+            <div><b>EZRADIO</b><small>AUTOMATION SYSTEM</small></div>
+          </div>
+          <div class="vu"><div class="vu-m"><i></i></div><div class="vu-m"><i></i></div></div>
+        </div>
+        <div class="pantalla">
+          <img src="capturas/ventana-principal.webp" alt="" width="1400" height="960">
+        </div>
+        <div class="equipo-teclas">
+          <span class="tecla on">Play</span><span class="tecla">Auto</span><span class="tecla">Tanda</span><span class="tecla">Pisador</span><span class="tecla">Cola</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= LA POSTA ================= -->
+  <section class="posta" aria-labelledby="posta-titulo">
+    <div class="posta-in">
+      <div>
+        <span class="sello">● No reemplaza a nadie</span>
+        <h2 id="posta-titulo">Cuando se van todos, <em>EZradio toma la posta</em></h2>
+        <p>
+          EZradio <b>no te impide hacer radio en vivo</b> ni te obliga a dejar de usar tus otros programas.
+          Los programas siguen como siempre, con tu gente y tus herramientas.
+        </p>
+        <p>
+          Pero cuando se van todos, o cuando nadie va a trabajar, <b>EZradio toma la posta</b>. El último en irse le da
+          click al botonazo y arranca a sonar la biblioteca de Alejandría de la música: <span class="espotifai">Espotifai</span>, con tus tandas, tus pisadores y tus horarios saliendo solos.
+        </p>
+
+        <div class="turnos">
+          <div class="turno"><div class="h">08:00 → 20:00</div><div class="t">Radio en vivo</div><div class="d">Tus conductores, tus programas y tus softwares de siempre.</div></div>
+          <div class="turno"><div class="h">20:00</div><div class="t">El último se va</div><div class="d">Un click al botonazo y a casa.</div></div>
+          <div class="turno ez"><div class="h">20:00 → 08:00</div><div class="t">EZradio al aire</div><div class="d">Música, tandas y pisadores solos, toda la noche y el finde.</div></div>
+        </div>
+
+        <p class="chaval">¡Dale, chaval! Instalaciones con soporte. <span>¿Qué estáis esperando?</span></p>
+        <a class="telegram" href="https://t.me/+5493546523934" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#2aa3dc" d="M17.6 7.2 15.7 16.6c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.4-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9l11.4-4.4c.5-.2 1 .1.7 1.6z"/></svg>
+          <span>Pedí tu instalación por Telegram<small>3546 523934</small></span>
+        </a>
+      </div>
+
+      <div class="botonazo-caja">
+        <div class="botonazo-base">
+          <button class="botonazo" id="botonazo" type="button" aria-label="El botonazo: PLAY EZradio">Play<br>EZradio<small>el botonazo</small></button>
+        </div>
+        <div class="botonazo-cartel" id="botonazoCartel">ESPERANDO AL ÚLTIMO…</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cuerpo">
+
+    <nav class="presets" aria-label="Contenido del manual">
+      <div class="presets-caja">
+        <h2><span>Presintonías</span><span>FM</span></h2>
+        <ol id="indice">
+          <li><a href="#que-es">Qué es</a></li>
+          <li><a href="#antes">Antes de empezar</a></li>
+          <li><a href="#pantalla">La pantalla</a></li>
+          <li><a href="#play">PLAY</a></li>
+          <li><a href="#autoplay">AUTO PLAY y cortes de luz</a></li>
+          <li><a href="#listas">Listas</a></li>
+          <li><a href="#programacion">Programación</a></li>
+          <li><a href="#espotifai">Espotifai</a></li>
+          <li><a href="#pisadores">Pisadores</a></li>
+          <li><a href="#ausentes">Ausentes</a></li>
+          <li><a href="#cola">La Cola</a></li>
+          <li><a href="#cortar">Cortar audio</a></li>
+          <li><a href="#proyectos">Proyectos</a></li>
+          <li><a href="#ejemplo">Un día</a></li>
+          <li><a href="#recetas">Recetas</a></li>
+          <li><a href="#problemas">Problemas</a></li>
+          <li><a href="#soporte">Soporte</a></li>
+        </ol>
+      </div>
+    </nav>
+
+    <main>
+
+      <details class="indice-movil"><summary>Contenido del manual · 17 secciones</summary><ol id="indiceMovil"></ol></details>
+      <div class="herramientas" id="herramientas" hidden>
+        <button type="button" id="abrirTodo">▼ Abrir todo</button>
+        <button type="button" id="cerrarTodo">▲ Cerrar todo</button>
+      </div>
+
+      <!-- 01 -->
+      <section id="que-es">
+        <div class="cabeza"><div class="lado">Lado A · 01</div><h2>Qué es EZradio</h2></div>
+        <p class="intro">
+          EZradio es un programa para Windows que <strong>automatiza la salida al aire</strong> de una radio.
+          Mientras suena la música de fondo, EZradio se encarga de todo esto:
+        </p>
+        <div class="tarjetas">
+          <div class="cassette"><div class="etiqueta"><h4>Tandas a horario</h4><p>Publicidades, separadores o informativos a la hora exacta: todos los días o cada hora.</p></div><div class="ruedas"><span></span><span></span></div></div>
+          <div class="cassette"><div class="etiqueta"><h4>Fade automático</h4><p>Baja la música suavecito antes de la tanda y la vuelve a subir cuando termina.</p></div><div class="ruedas"><span></span><span></span></div></div>
+          <div class="cassette"><div class="etiqueta"><h4>Música por franja</h4><p>Cambia la playlist de <span class="espotifai">Espotifai</span> sola, según el día y el horario.</p></div><div class="ruedas"><span></span><span></span></div></div>
+          <div class="cassette"><div class="etiqueta"><h4>Pisadores</h4><p>La identificación de la radio encima de la música, con la música bajita debajo.</p></div><div class="ruedas"><span></span><span></span></div></div>
+          <div class="cassette"><div class="etiqueta"><h4>Programas ausentes</h4><p>Si falta un conductor, programás qué música y qué tandas salen en ese horario.</p></div><div class="ruedas"><span></span><span></span></div></div>
+          <div class="cassette"><div class="etiqueta"><h4>AUTO PLAY</h4><p>Se corta la luz, vuelve, la PC arranca y la radio sigue al aire sola.</p></div><div class="ruedas"><span></span><span></span></div></div>
+        </div>
+        <p>La idea es simple: <strong>armás todo una vez, tocás PLAY y te olvidás</strong>. EZradio mira el reloj y hace que cada cosa salga cuando tiene que salir.</p>
+      </section>
+
+      <!-- 02 -->
+      <section id="antes">
+        <div class="cabeza"><div class="lado">Lado A · 02</div><h2>Antes de empezar</h2></div>
+        <h3>Lo que necesitás</h3>
+        <ul>
+          <li><strong>Una PC con Windows 10 u 11</strong> (64 bits), conectada a la consola o al transmisor.</li>
+          <li><strong>La app de escritorio de <span class="espotifai">Espotifai</span></strong>, instalada y con la sesión iniciada en esa PC.</li>
+          <li><strong>Una cuenta Premium</strong>: sin Premium, <span class="espotifai">Espotifai</span> no deja que otro programa le cambie las playlists.</li>
+          <li><strong>Internet</strong>, para que suene la música.</li>
+          <li><strong>Tus audios</strong> (publicidades, separadores, pisadores) en <code>mp3</code>, <code>wav</code>, <code>ogg</code>, <code>m4a</code>, <code>flac</code> o <code>aac</code>.</li>
+        </ul>
+
+        <h3>La instalación</h3>
+        <p>EZradio lo instalamos nosotros en tu radio, <strong>personalizado con el nombre y el logo de tu emisora</strong>. Después de la instalación vas a tener:</p>
+        <ul>
+          <li>Un acceso directo a EZradio en el escritorio y en el menú Inicio.</li>
+          <li>Una carpeta de datos en <code>Documentos\EZradio</code>, donde se guarda tu configuración. La abrís con el botón <span class="ui">Abrir carpeta de datos</span>.</li>
+          <li>Los proyectos <code>.autoradio</code> se abren con doble clic directo en EZradio.</li>
+        </ul>
+        <figure class="angosta">
+          <a class="monitor" href="capturas/version-ezradio.webp"><div class="vidrio"><img src="capturas/version-ezradio.webp" alt="EZradio con el logo de la radio al lado de AUTO PLAY" width="644" height="219" loading="lazy"></div></a>
+          <figcaption>Acá va el logo de tu radio, al lado de AUTO PLAY (en la imagen, el ícono de EZradio de ejemplo).</figcaption>
+        </figure>
+        <div class="nota tip">
+          <p>Usá siempre <strong>la misma PC</strong> para la automatización y no la apagues: EZradio tiene que estar abierto y en PLAY para que las cosas salgan solas.</p>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section id="pantalla">
+        <div class="cabeza"><div class="lado">Lado A · 03</div><h2>La pantalla principal</h2></div>
+        <p>La ventana tiene dos mitades:</p>
+        <ul>
+          <li><strong>A la izquierda, el estudio</strong>: lo que necesitás tener a mano mientras estás al aire.</li>
+          <li><strong>A la derecha, la programación</strong>: las pestañas donde armás todo.</li>
+        </ul>
+        <figure>
+          <a class="monitor" href="capturas/ventana-detenida.webp"><div class="vidrio"><img src="capturas/ventana-detenida.webp" alt="Ventana principal de EZradio detenida" width="1400" height="960" loading="lazy"></div></a>
+          <figcaption>EZradio recién abierto, todavía detenido (botón verde).</figcaption>
+        </figure>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Zona</th><th>Para qué sirve</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AUTO PLAY</strong></td><td>Si está tildado, EZradio arranca solo al prender la PC. <a href="#autoplay">Ver más</a>.</td></tr>
+              <tr><td><strong>Reloj</strong></td><td>La hora de la PC. Todo lo programado sale según este reloj.</td></tr>
+              <tr><td><strong>PLAY EZRADIO</strong></td><td>El botón grande: prende y apaga la automatización. Verde quiere decir detenido; rojo, funcionando.</td></tr>
+              <tr><td><strong>Audio de arranque</strong></td><td>Lo que suena cada vez que tocás PLAY, por ejemplo la apertura de la transmisión.</td></tr>
+              <tr><td><strong>Estado</strong></td><td>Qué está al aire, cuál es la próxima tanda, cuánto falta y si la música de fondo está sonando.</td></tr>
+              <tr><td><strong><span class="espotifai">Espotifai</span></strong></td><td>Botones con tus playlists: un toque, o las teclas <kbd>F1</kbd> a <kbd>F12</kbd>, y sale al aire.</td></tr>
+              <tr><td><strong>Pisadores</strong></td><td>Tus identificaciones, listas para tirar encima de la música.</td></tr>
+              <tr><td><strong>Cortar el audio</strong></td><td>El botón de emergencia. <a href="#cortar">Ver más</a>.</td></tr>
+              <tr><td><strong>Proyecto</strong></td><td>Nuevo, Abrir, Guardar y Guardar como. <a href="#proyectos">Ver más</a>.</td></tr>
+              <tr><td><strong>Pestañas</strong></td><td>Cola · Listas · Programación · <span class="espotifai">Espotifai</span> · Ausentes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="nota tip"><p>Si dejás el mouse quieto sobre un botón, aparece una ayudita que te explica qué hace.</p></div>
+      </section>
+
+      <!-- 04 -->
+      <section id="play">
+        <div class="cabeza"><div class="lado">Lado A · 04</div><h2>PLAY y audio de arranque</h2></div>
+        <p>El botón grande es el corazón de EZradio. <strong>Las tandas, los cambios de playlist y los ausentes solo salen solos cuando EZradio está en PLAY.</strong></p>
+        <div class="tabla-scroll">
+          <table>
+            <tbody>
+              <tr><td style="width:46%"><span class="ui verde">▶ PLAY EZRADIO</span></td><td>Detenido. Podés armar y probar cosas, pero nada sale solo.</td></tr>
+              <tr><td><span class="ui rojo">■ EZRADIO FUNCIONANDO</span></td><td>Al aire en automático. Tocalo de nuevo para detener.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="angosta">
+          <a class="monitor" href="capturas/play-y-autoplay.webp"><div class="vidrio"><img src="capturas/play-y-autoplay.webp" alt="AUTO PLAY, reloj y botón PLAY EZRADIO" width="644" height="211" loading="lazy"></div></a>
+        </figure>
+        <h3>Audio de arranque</h3>
+        <p>Suena <strong>cada vez que ponés EZradio en PLAY</strong>: la apertura de la transmisión, la característica de la radio, lo que quieras.</p>
+        <ul>
+          <li><span class="ui">Elegir…</span> para buscarlo, o <strong>arrastrá el archivo</strong> al campo.</li>
+          <li><span class="ui">▶</span> para escucharlo y <span class="ui">✕</span> para no usar ninguno.</li>
+        </ul>
+        <p>Mientras suena, la música de fondo baja igual que en una tanda.</p>
+      </section>
+
+      <!-- 05 -->
+      <section id="autoplay">
+        <div class="cabeza"><div class="lado">Lado A · 05</div><h2>AUTO PLAY y cortes de luz</h2></div>
+        <p>
+          Con <strong>AUTO PLAY</strong> tildado (viene así de fábrica), EZradio se abre solo cada vez que se prende la PC.
+          Espera <strong>15 segundos</strong> a que Windows, el sonido y <span class="espotifai">Espotifai</span> terminen de arrancar, y <strong>se pone en PLAY solo</strong>.
+        </p>
+        <ul>
+          <li>Durante la cuenta regresiva el botón muestra <em>«AUTO PLAY en 15 s…»</em>.</li>
+          <li>Si tocás PLAY o destildás AUTO PLAY en ese momento, se cancela la cuenta.</li>
+          <li>Si hay una playlist programada para esa hora, la pone. Si no, la música sigue con lo último que estaba sonando.</li>
+        </ul>
+        <div class="nota ojo">
+          <p><strong>Para que funcione después de un corte de luz, la PC tiene que prenderse sola.</strong> Se configura una vez y lo dejamos hecho en la instalación:</p>
+          <p>• En la BIOS: la opción <em>«Restore on AC Power Loss»</em> (o parecida) tiene que estar en <strong>Power On</strong>.<br>• Windows tiene que entrar <strong>sin pedir contraseña</strong>.</p>
+        </div>
+        <p>Si destildás AUTO PLAY, EZradio deja de abrirse solo al prender la PC.</p>
+      </section>
+
+      <!-- 06 -->
+      <section id="listas">
+        <div class="cabeza"><div class="lado">Lado A · 06</div><h2>Listas (tandas)</h2></div>
+        <p>Una <strong>lista</strong> es un grupo de audios que salen uno atrás del otro: una tanda publicitaria, un bloque de separadores, un informativo grabado. Se arman en la pestaña <strong>Listas</strong>.</p>
+        <figure class="media">
+          <a class="monitor" href="capturas/pestana-listas.webp"><div class="vidrio"><img src="capturas/pestana-listas.webp" alt="Pestaña Listas" width="753" height="948" loading="lazy"></div></a>
+          <figcaption>La lista «Tanda 1», con cuatro publicidades.</figcaption>
+        </figure>
+        <h3>Crear una lista</h3>
+        <ol class="pasos">
+          <li>Tocá <span class="ui">Nueva</span> y escribí un nombre, por ejemplo <em>Tanda 1</em>.</li>
+          <li>Agregá los audios: <strong>arrastralos desde una carpeta</strong> a la lista negra (también podés arrastrar carpetas enteras), o tocá <span class="ui">+ Agregar</span>.</li>
+          <li>Ordenalos <strong>arrastrándolos</strong> dentro de la lista, o con <span class="ui">▲</span> y <span class="ui">▼</span>.</li>
+          <li>Listo: los cambios se guardan solos. Ahora la podés programar en <a href="#programacion">Programación</a>.</li>
+        </ol>
+        <h3>Los demás botones</h3>
+        <ul>
+          <li><span class="ui">Quitar</span> o la tecla <kbd>Supr</kbd>: saca el audio de la lista. El archivo no se borra de la PC.</li>
+          <li><span class="ui">Renombrar</span> y <span class="ui">Borrar</span>: cambian el nombre o eliminan la lista. Si borrás una lista, también se borran sus horarios programados.</li>
+          <li><span class="ui verde">▶ Reproducir</span>: la pasa ahora mismo, con fade. Con <strong>doble clic</strong> en un audio, la lista arranca desde ese audio.</li>
+          <li><span class="ui rojo">■ Stop</span>: corta la lista y la música vuelve con fade in. <span class="ui">⏭</span> salta al audio siguiente.</li>
+        </ul>
+        <figure>
+          <a class="monitor" href="capturas/tanda-al-aire.webp"><div class="vidrio"><img src="capturas/tanda-al-aire.webp" alt="Una tanda al aire" width="1400" height="960" loading="lazy"></div></a>
+          <figcaption>Tanda al aire: arriba dice «AL AIRE», y en la lista se marca lo que está sonando, con su barra de progreso.</figcaption>
+        </figure>
+        <div class="nota tip"><p>Conviene armar <strong>varias tandas cortas</strong> (Tanda 1, Tanda 2…) en vez de una sola larga: así las rotás en distintos horarios y el oyente no escucha siempre lo mismo.</p></div>
+      </section>
+
+      <!-- 07 -->
+      <section id="programacion">
+        <div class="cabeza"><div class="lado">Lado A · 07</div><h2>Programación</h2></div>
+        <p>En la pestaña <strong>Programación</strong> decidís <strong>a qué hora sale cada lista</strong>.</p>
+        <figure class="media">
+          <a class="monitor" href="capturas/pestana-programacion.webp"><div class="vidrio"><img src="capturas/pestana-programacion.webp" alt="Pestaña Programación" width="753" height="948" loading="lazy"></div></a>
+        </figure>
+        <ol class="pasos">
+          <li>Tocá <span class="ui verde">+ Agregar horario</span>.</li>
+          <li>Poné la <strong>hora</strong> y elegí la <strong>lista</strong>.</li>
+          <li>En <strong>Repetir</strong> elegí <strong>«Todos los días a esa hora»</strong> (por ejemplo, el informativo de las 13:00) o <strong>«Cada hora en ese minuto»</strong> (por ejemplo, una tanda a las y media de cada hora; aparece como <code>--:30</code>).</li>
+          <li>Para borrar un horario, tocá la <span class="ui">✕</span> de su fila.</li>
+        </ol>
+        <h3>Cómo sale una tanda</h3>
+        <ol>
+          <li>La música de fondo <strong>baja con fade out</strong>.</li>
+          <li>Los audios de la lista salen <strong>uno atrás del otro</strong>.</li>
+          <li>Al terminar, la música <strong>vuelve con fade in</strong>.</li>
+        </ol>
+        <div class="nota clave"><p><strong>¿Y si dos tandas coinciden?</strong> No se pisan: la segunda queda <em>en espera</em> y sale apenas termina la primera.</p></div>
+        <div class="nota ojo"><p>Los horarios solo se disparan con <strong>EZradio en PLAY</strong>, con el botón en rojo.</p></div>
+      </section>
+
+      <!-- 08 -->
+      <section id="espotifai">
+        <div class="cabeza"><div class="lado">Lado B · 08</div><h2><span class="espotifai">Espotifai</span></h2></div>
+        <p>Es la <strong>música de fondo</strong>. EZradio le cambia la playlist según el día y el horario, y le baja el volumen durante las tandas.</p>
+        <figure class="media">
+          <a class="monitor" href="capturas/pestana-espotifai.webp"><div class="vidrio"><img src="capturas/pestana-espotifai.webp" alt="Pestaña Espotifai" width="753" height="948" loading="lazy"></div></a>
+          <figcaption>Arriba, la conexión (se hace una sola vez). Abajo, las playlists con sus horarios y días.</figcaption>
+        </figure>
+        <h3>Conectar (una sola vez)</h3>
+        <p>Normalmente lo dejamos hecho en la instalación. Si alguna vez hay que repetirlo:</p>
+        <ol class="pasos">
+          <li>Entrá a <code>developer.spotify.com/dashboard</code>, iniciá sesión con la cuenta Premium de la radio y tocá <strong>«Create app»</strong>.</li>
+          <li>En <strong>«Redirect URIs»</strong> poné exactamente <code>http://127.0.0.1:8888/callback</code>, y en <strong>«Which API/SDKs»</strong> marcá <strong>«Web API»</strong>. Guardá.</li>
+          <li>Copiá el <strong>«Client ID»</strong>, pegalo en EZradio y tocá <span class="ui verde">Conectar con Espotifai</span>.</li>
+          <li>Se abre el navegador: iniciá sesión y tocá <strong>«Aceptar»</strong>. Cuando EZradio diga <strong>«✔ Conectado»</strong>, ya está.</li>
+        </ol>
+        <h3>Playlists por horario</h3>
+        <ol class="pasos">
+          <li>En la app, buscá la playlist y tocá <strong>⋯ → Compartir → Copiar enlace</strong>.</li>
+          <li>En EZradio tocá <span class="ui verde">+ Agregar playlist</span>, pegá el enlace y ponele un nombre.</li>
+          <li>Elegí el horario <strong>Desde</strong> y <strong>Hasta</strong>, y tildá los <strong>días</strong> (L M M J V S D, o <strong>Todos</strong>).</li>
+          <li>Tildá <strong>Aleat.</strong> si querés los temas mezclados.</li>
+        </ol>
+        <ul>
+          <li>A la hora <strong>Desde</strong>, EZradio pone esa playlist sola. Al llegar a <strong>Hasta</strong>, si no hay otra programada, la música simplemente sigue.</li>
+          <li>La tabla se <strong>ordena sola</strong> por día y hora, empezando por el lunes.</li>
+          <li>El <span class="ui">▶</span> de cada fila la pone al aire ahora mismo, y la <span class="ui">✕</span> la borra.</li>
+          <li><strong>Fundido al cambiar de playlist</strong>: los segundos que dura el fade entre una playlist y otra (con 0, el cambio es directo).</li>
+        </ul>
+        <div class="nota ojo"><p><strong>Si una playlist está en rojo, se pisa con otra.</strong> Cuando dos playlists coinciden el mismo día y horario, se marcan en rojo y abajo de la tabla dice cuáles y cuándo. En ese caso suena la que empezó última. Para que no choquen, corregí los horarios o los días.</p></div>
+        <h3>Botones rápidos</h3>
+        <p>Tus primeras 12 playlists aparecen como botones en la pantalla principal. <strong>Un toque o su tecla <kbd>F1</kbd>…<kbd>F12</kbd> la pone al aire al instante.</strong> La que está sonando se ve resaltada.</p>
+        <figure class="angosta">
+          <a class="monitor" href="capturas/botones-espotifai.webp"><div class="vidrio"><img src="capturas/botones-espotifai.webp" alt="Botones de playlists con teclas F1 a F6" width="631" height="330" loading="lazy"></div></a>
+          <figcaption>Si una playlist no sale todos los días, el botón muestra sus días (por ejemplo, «Sá Do»).</figcaption>
+        </figure>
+        <div class="nota tip"><p>Para que EZradio pueda bajar y subir la música, <span class="espotifai">Espotifai</span> tiene que estar <strong>sonando en la app de escritorio de esa PC</strong>, no en el celular ni en el navegador.</p></div>
+      </section>
+
+      <!-- 09 -->
+      <section id="pisadores">
+        <div class="cabeza"><div class="lado">Lado B · 09</div><h2>Pisadores</h2></div>
+        <p>Son audios cortos, como la identificación de la radio o una frase de la emisora, que <strong>suenan encima de la música</strong>. La música no se corta: baja un poco mientras suena el pisador y después vuelve.</p>
+        <figure class="angosta">
+          <a class="monitor" href="capturas/pisadores.webp"><div class="vidrio"><img src="capturas/pisadores.webp" alt="Cuadro de pisadores" width="627" height="260" loading="lazy"></div></a>
+        </figure>
+        <ul>
+          <li><span class="ui">+ Agregar</span>, o <strong>arrastrá los audios</strong> al cuadro. Para ordenarlos, arrastralos.</li>
+          <li><strong>Doble clic</strong> en un pisador lo tira al aire.</li>
+          <li><span class="ui verde">▶ Tirar pisador</span> tira el que está marcado. Si no marcaste ninguno, tira <strong>el que sigue</strong>: van rotando en orden.</li>
+          <li><strong>Volumen del pisador</strong>: qué tan fuerte suena (100 % es normal).</li>
+          <li><strong>Música debajo</strong>: a cuánto baja la música mientras suena el pisador (100 % significa que no baja).</li>
+        </ul>
+        <p>Durante una tanda no salen pisadores, para no taparla.</p>
+        <div class="nota tip"><p>¿Querés la identificación de la radio a las y cuarto de cada hora, sola? Se programa dentro de un <a href="#ausentes">programa ausente</a>.</p></div>
+      </section>
+
+      <!-- 10 -->
+      <section id="ausentes">
+        <div class="cabeza"><div class="lado">Lado B · 10</div><h2>Programas ausentes</h2></div>
+        <p>¿El conductor de la tarde se va de vacaciones? ¿El programa del sábado no sale este fin de semana? En la pestaña <strong>Ausentes</strong> armás lo que sale en su lugar: <strong>qué música, qué tandas y qué pisadores</strong>, en ese horario.</p>
+        <figure class="media">
+          <a class="monitor" href="capturas/pestana-ausentes.webp"><div class="vidrio"><img src="capturas/pestana-ausentes.webp" alt="Pestaña Ausentes" width="753" height="948" loading="lazy"></div></a>
+          <figcaption>Un ausente de lunes a viernes, con su playlist, una tanda y un pisador cada hora.</figcaption>
+        </figure>
+        <ol class="pasos">
+          <li>Tocá <span class="ui">Nuevo</span> y escribí el nombre del programa.</li>
+          <li><strong>Cuándo</strong>: <em>Una sola vez (fecha)</em> y elegís la fecha, o <em>Todas las semanas</em> y tildás los días.</li>
+          <li><strong>Horario</strong>: desde qué hora hasta qué hora.</li>
+          <li><strong>Playlist</strong>: pegá el enlace de la que suena en su lugar (si lo dejás vacío, sigue la que está sonando). Tildá <em>Aleatorio</em> si querés.</li>
+          <li>Si querés que las tandas de siempre sigan saliendo, tildá <strong>«Durante el ausente siguen saliendo los horarios de la pestaña Programación»</strong>.</li>
+          <li>Con <span class="ui verde">+ Agregar tanda o pisador</span> sumás lo que tiene que salir en ese rato, a la hora que elijas. Puede ser una lista o un pisador (uno en particular, o «el que sigue» para que roten), una sola vez o cada hora.</li>
+        </ol>
+        <p>Abajo del formulario, EZradio te dice cuándo sale la próxima vez; mientras está al aire, muestra <strong>«● AL AIRE AHORA»</strong>.</p>
+        <div class="nota ojo"><p>Como todo lo automático, los ausentes funcionan con <strong>EZradio en PLAY</strong>.</p></div>
+      </section>
+
+      <!-- 11 -->
+      <section id="cola">
+        <div class="cabeza"><div class="lado">Lado B · 11</div><h2>La Cola</h2></div>
+        <p>
+          La pestaña <strong>▶ Cola</strong> es tu <strong>pantalla de control</strong>. Muestra lo que está al aire y todo lo que viene en las
+          <strong>próximas 12 horas</strong>: tandas, pisadores, cambios de playlist y programas ausentes, con la hora de cada cosa.
+          Si la música está conectada, también muestra los próximos temas con la hora aproximada en que salen.
+        </p>
+        <figure class="media">
+          <a class="monitor" href="capturas/pestana-cola.webp"><div class="vidrio"><img src="capturas/pestana-cola.webp" alt="Pestaña Cola" width="753" height="948" loading="lazy"></div></a>
+        </figure>
+        <p>Se actualiza sola. Es la mejor forma de <strong>revisar que la programación quedó bien</strong>: si algo no aparece en la Cola, no va a salir.</p>
+      </section>
+
+      <!-- 12 -->
+      <section id="cortar">
+        <div class="cabeza"><div class="lado">Lado B · 12</div><h2>Cortar el audio</h2></div>
+        <p>El botón rojo de abajo a la izquierda es el <strong>botón de emergencia</strong>.</p>
+        <figure class="angosta">
+          <a class="monitor" href="capturas/cortar-audio.webp"><div class="vidrio"><img src="capturas/cortar-audio.webp" alt="Botón Cortar el audio" width="631" height="52" loading="lazy"></div></a>
+        </figure>
+        <ul>
+          <li><span class="ui rojo">■ Cortar el audio</span>: corta en el acto la tanda o el pisador que esté sonando y pone la música en pausa.</li>
+          <li>El botón cambia a <span class="ui verde">▶ Volver a sonar</span>: tocalo y la música vuelve.</li>
+        </ul>
+        <p>Sirve, por ejemplo, cuando entra un móvil en vivo o una llamada y necesitás silencio ya.</p>
+      </section>
+
+      <!-- 13 -->
+      <section id="proyectos">
+        <div class="cabeza"><div class="lado">Lado B · 13</div><h2>Proyectos</h2></div>
+        <p>
+          Todo lo que armás (listas, horarios, playlists, ausentes y pisadores) forma un <strong>proyecto</strong>.
+          EZradio va guardando los cambios solo, pero además podés guardar el proyecto en un archivo <code>.autoradio</code>.
+          Ese archivo sirve como <strong>copia de seguridad</strong> y para <strong>llevar todo a otra PC</strong>.
+        </p>
+        <div class="tabla-scroll">
+          <table>
+            <thead><tr><th>Botón</th><th>Atajo</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">Nuevo</span></td><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Empieza un proyecto vacío. Si hay cambios sin guardar, te pregunta antes.</td></tr>
+              <tr><td><span class="ui">Abrir…</span></td><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Abre un <code>.autoradio</code>, de esta PC o de otra.</td></tr>
+              <tr><td><span class="ui">Guardar</span></td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guarda el proyecto actual.</td></tr>
+              <tr><td><span class="ui">Guardar como…</span></td><td><kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>S</kbd></td><td>Lo guarda en un archivo nuevo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="nota clave"><p><strong>El <code>.autoradio</code> lleva adentro una copia de todos los audios.</strong> Lo pasás a un pendrive, lo abrís en otra PC con EZradio y queda todo igual, con los audios incluidos.</p></div>
+        <p>Arriba se ve el nombre del proyecto. Si dice <em>«• cambios sin guardar»</em>, los últimos cambios todavía no están en el archivo.</p>
+        <div class="nota tip"><p>Cada tanto, hacé un <strong>Guardar como…</strong> en un pendrive. Si la PC se rompe, con ese archivo recuperás toda la programación en minutos.</p></div>
+      </section>
+
+      <!-- 14 -->
+      <section id="ejemplo">
+        <div class="cabeza"><div class="lado">Lado B · 14</div><h2>Un día de ejemplo</h2></div>
+        <p>Así podría quedar programado un día de semana en una radio local:</p>
+        <div class="grilla-dia">
+          <div class="fila"><span class="hora">06:00</span><p>Entra la playlist <strong>«Despertar serrano»</strong>, de lunes a viernes y aleatoria.<small>Pestaña Espotifai</small></p></div>
+          <div class="fila"><span class="hora">cada :00</span><p>Salen los <strong>Separadores</strong>, la identificación con la hora.<small>Programación · cada hora</small></p></div>
+          <div class="fila"><span class="hora">cada :30</span><p>Sale la <strong>Tanda 1</strong>, con cuatro publicidades. La música baja y vuelve sola.<small>Programación · cada hora</small></p></div>
+          <div class="fila"><span class="hora">10:00</span><p>Cambia a <strong>«Mañana activa»</strong>, con un fade de 2,5 segundos.<small>Pestaña Espotifai</small></p></div>
+          <div class="fila"><span class="hora">13:00</span><p>Sale el <strong>Informativo</strong> (cortina y boletín grabado) y entra <strong>«Siesta tranquila»</strong>.<small>Programación · todos los días</small></p></div>
+          <div class="fila"><span class="hora">18–21</span><p>El conductor de la tarde está de vacaciones. Corre el ausente <strong>«Programa de la tarde»</strong>: su playlist, la identificación a las y cuarto y una tanda extra.<small>Pestaña Ausentes</small></p></div>
+          <div class="fila"><span class="hora">20:45</span><p>Sale la <strong>Tanda 2</strong>.<small>Programación · todos los días</small></p></div>
+          <div class="fila"><span class="hora">21:00</span><p>Entra <strong>«Noche de clásicos»</strong> hasta el cierre.<small>Pestaña Espotifai</small></p></div>
+          <div class="fila"><span class="hora">03:12</span><p>Se corta la luz. Cuando vuelve, la PC arranca, EZradio se abre, espera 15 segundos y sigue al aire solo.<small>AUTO PLAY</small></p></div>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section id="recetas">
+        <div class="cabeza"><div class="lado">Lado B · 15</div><h2>Recetas rápidas</h2></div>
+        <details><summary>Una tanda a las y media de cada hora</summary><div>
+          <p>Armá la lista en <strong>Listas</strong>. En <strong>Programación</strong> tocá <em>+ Agregar horario</em>, poné el minuto <code>30</code>, elegí la lista y en Repetir poné <strong>«Cada hora en ese minuto»</strong>.</p>
+        </div></details>
+        <details><summary>El informativo todos los días a las 13:00</summary><div>
+          <p>Creá una lista <em>Informativo</em> con la cortina y el boletín. En <strong>Programación</strong> agregá un horario a las <code>13:00</code>, con <em>Informativo</em> y <strong>«Todos los días a esa hora»</strong>. Cada día cambiás el audio del boletín en la lista.</p>
+        </div></details>
+        <details><summary>Otra música los fines de semana</summary><div>
+          <p>En la pestaña <span class="espotifai">Espotifai</span>, agregá la playlist del finde y tildá solo <strong>S</strong> y <strong>D</strong>. Revisá que las de lunes a viernes no tengan tildados esos días: si no, se pisan y se marcan en rojo.</p>
+        </div></details>
+        <details><summary>Falta el conductor el viernes</summary><div>
+          <p>En <strong>Ausentes</strong>, tocá <em>Nuevo</em> y elegí <strong>«Una sola vez (fecha)»</strong>. Poné la fecha, el horario del programa y la playlist. Después agregá un pisador «el que sigue» cada hora y las tandas que correspondan.</p>
+        </div></details>
+        <details><summary>Pasar una publicidad ya, fuera de horario</summary><div>
+          <p>En <strong>Listas</strong>, elegí la lista y tocá <strong>▶ Reproducir</strong>, o hacé doble clic en el audio exacto. La música baja y vuelve sola.</p>
+        </div></details>
+        <details><summary>Cambiar la música ahora mismo</summary><div>
+          <p>Tocá el botón de la playlist en la pantalla principal, o apretá su tecla, de <kbd>F1</kbd> a <kbd>F12</kbd>.</p>
+        </div></details>
+        <details><summary>Cambiar de PC</summary><div>
+          <p>En la PC vieja, tocá <strong>Guardar como…</strong> y guardá el <code>.autoradio</code> en un pendrive. Escribinos para instalar EZradio en la PC nueva y, después, hacé doble clic en el archivo: se abre con todos los audios.</p>
+        </div></details>
+      </section>
+
+      <!-- 16 -->
+      <section id="problemas">
+        <div class="cabeza"><div class="lado">Lado B · 16</div><h2>Problemas frecuentes</h2></div>
+        <details><summary>La tanda no salió a su hora</summary><div>
+          <p>Fijate que EZradio esté en <strong>PLAY</strong> (botón rojo «EZRADIO FUNCIONANDO»). Mirá también la pestaña <strong>Cola</strong>: si la tanda no aparece ahí, revisá el horario. Si la lista está vacía o le faltan audios, EZradio lo avisa en el estado.</p>
+        </div></details>
+        <details><summary>La música no baja durante las tandas</summary><div>
+          <p>La música tiene que estar <strong>sonando en la app de escritorio de esa misma PC</strong>. En la pantalla principal tiene que verse, en verde, <em>«● Espotifai está sonando»</em>. Si no, dale play en la app.</p>
+        </div></details>
+        <details><summary>Dice «no conectado»</summary><div>
+          <p>Andá a la pestaña <span class="espotifai">Espotifai</span> y volvé a conectar (ver <a href="#espotifai">Conectar</a>). Si la sesión venció, muchas veces alcanza con tocar <em>Conectar</em> de nuevo.</p>
+        </div></details>
+        <details><summary>Dice que hace falta Premium</summary><div>
+          <p>Solo una cuenta <strong>Premium</strong> deja que otro programa controle la música. Revisá que la cuenta con la sesión iniciada en la app de la PC sea la Premium de la radio.</p>
+        </div></details>
+        <details><summary>Dice que la app no está abierta en esta PC</summary><div>
+          <p>Abrí la app de música en la PC de la radio, dale play a cualquier tema y volvé a intentar.</p>
+        </div></details>
+        <details><summary>Un audio aparece como «(no encontrado)»</summary><div>
+          <p>Ese archivo se movió, se renombró o se borró de la PC. Quitalo de la lista y volvé a agregarlo desde donde está ahora.</p>
+        </div></details>
+        <details><summary>Se cortó la luz y no arrancó solo</summary><div>
+          <p>Fijate que <strong>AUTO PLAY</strong> esté tildado. Si la PC no se prendió sola, falta configurar la BIOS («Restore on AC Power Loss»). Si quedó trabada en la contraseña de Windows, hay que sacar la contraseña. Escribinos y lo dejamos andando.</p>
+        </div></details>
+        <details><summary>Un pisador no salió</summary><div>
+          <p>Mientras hay una tanda al aire no salen pisadores, para no taparla. Esperá a que termine.</p>
+        </div></details>
+        <details><summary>¿Dónde veo lo que salió al aire?</summary><div>
+          <p>EZradio anota cada audio que pasa en <code>emisiones.csv</code>, dentro de la carpeta de datos (botón <em>Abrir carpeta de datos</em>). Se abre con Excel y te sirve como <strong>comprobante de emisión</strong> para tus anunciantes. Si hubo algún error, queda anotado en <code>errores.txt</code>, en la misma carpeta.</p>
+        </div></details>
+      </section>
+
+      <!-- 17 -->
+      <section id="soporte">
+        <div class="soporte">
+          <div>
+            <h2>¿Necesitás una mano?</h2>
+            <p>Escribinos por WhatsApp por la instalación, la programación o cualquier duda de EZradio.</p>
+          </div>
+          <a class="boton" href="https://wa.me/5493546523934?text=Hola%2C%20necesito%20ayuda%20con%20EZradio." target="_blank" rel="noopener noreferrer">☎ Escribir por WhatsApp</a>
+        </div>
+        <figure class="angosta" style="max-width:380px;margin-top:44px">
+          <a class="monitor" href="capturas/acerca-de.webp"><div class="vidrio"><img src="capturas/acerca-de.webp" alt="Ventana Acerca de EZradio" width="445" height="620" loading="lazy"></div></a>
+          <figcaption>En «Acerca de» ves la versión instalada y dónde está tu carpeta de datos.</figcaption>
+        </figure>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= EL COMBO ================= -->
+  <section class="combo" id="combo" aria-labelledby="combo-titulo">
+    <div class="led" aria-hidden="true">
+      <div class="led-pista">
+        <span>★ PÁGINA WEB PARA TU RADIO</span><span>★ RADIO ONLINE LAS 24 HS</span><span>★ APP ANDROID</span><span>★ APP iOS</span><span>★ EZRADIO TE HACE EL COMBO</span><span>★ CONSULTALO POR TELEGRAM</span>
+      </div>
+    </div>
+
+    <div class="combo-in">
+      <span class="sello">● EZradio te hace el combo</span>
+      <h2 id="combo-titulo">
+        <span class="q">¿A tu emisora le falta su página?</span>
+        <span class="q">¿No está online?</span>
+        <span class="q">¿Necesitás una app?</span>
+      </h2>
+      <p class="bajada-combo">
+        Tu radio ya sale al aire sola con EZradio. Ahora hacé que <b>la escuchen en todos lados</b>: en la compu,
+        en el celular y en cualquier parte del mundo. Te lo armamos con la identidad de tu emisora, listo para usar.
+      </p>
+
+      <div class="productos">
+        <div class="producto">
+          <div class="navegador" aria-hidden="true">
+            <div class="nav-barra"><i></i><i></i><i></i><span>www.turadio.com.ar</span></div>
+            <div class="sitio">
+              <div class="s-logo">Tu Radio<small>FM 98.1 · tu ciudad</small></div>
+              <span class="s-vivo">ESCUCHAR EN VIVO</span>
+              <div class="s-grilla"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <h3>Página web</h3>
+          <p>El sitio de tu radio, con tu logo, tus colores y el botón de escuchar en vivo bien grande.</p>
+          <ul>
+            <li>Reproductor en vivo con un toque</li>
+            <li>Programación, conductores y anunciantes</li>
+            <li>Se ve perfecto en celulares, tablets y compus</li>
+          </ul>
+        </div>
+
+        <div class="producto">
+          <div class="aire" aria-hidden="true">
+            <div class="cartel">AL AIRE</div>
+            <div class="ondas"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <small>STREAMING · 24 HS</small>
+          </div>
+          <h3>Radio online</h3>
+          <p>Tu señal transmitiendo por internet, para que te escuchen más allá del alcance de la antena.</p>
+          <ul>
+            <li>Tu radio en el mundo, las 24 horas</li>
+            <li>Un link para compartir en tus redes</li>
+            <li>Se conecta con tu página y tu app</li>
+          </ul>
+        </div>
+
+        <div class="producto">
+          <div class="celu" aria-hidden="true">
+            <div class="celu-pantalla">
+              <div class="disco"></div>
+              <div class="estacion">Tu Radio<small>EN VIVO AHORA</small></div>
+              <div class="controles"><span>⏮</span><span class="play">▶</span><span>⏭</span></div>
+            </div>
+          </div>
+          <h3>App Android e iOS</h3>
+          <p>Tu radio en el bolsillo de cada oyente: la abren, tocan play y listo.</p>
+          <ul>
+            <li>Con el nombre y el ícono de tu emisora</li>
+            <li>Para Android y para iPhone</li>
+            <li>Sigue sonando con la pantalla apagada</li>
+          </ul>
+          <div class="tiendas"><span>Android</span><span>iOS</span></div>
+        </div>
+      </div>
+
+      <div class="suma">
+        <span>Página</span><span class="op">+</span><span>Online</span><span class="op">+</span><span>App</span><span class="op">=</span><span class="total">Tu radio en todos lados</span>
+      </div>
+
+      <div class="cta-combo">
+        <a class="telegram" href="https://t.me/+5493546523934" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#2aa3dc" d="M17.6 7.2 15.7 16.6c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.4-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9l11.4-4.4c.5-.2 1 .1.7 1.6z"/></svg>
+          <span>Consultalo por Telegram<small>3546 523934</small></span>
+        </a>
+        <p class="nota-cta">Contanos qué tiene hoy tu radio y te armamos el combo a medida.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <div class="rayas" aria-hidden="true"><span></span><span></span><span></span></div>
+    © <span id="anio"></span> EZradio · Una creación de MKultra666 · <a href="/civiq/">Andueza Comunicación</a>
+  </footer>
+
+  <div class="visor" id="visor" role="dialog" aria-label="Captura ampliada"><img alt=""></div>
+
+  <script>
+    document.getElementById("anio").textContent = new Date().getFullYear();
+
+    // ---- el botonazo ----
+    const botonazo = document.getElementById("botonazo");
+    const cartelBotonazo = document.getElementById("botonazoCartel");
+    const frases = ["♪ EZRADIO AL AIRE ♪", "TANDA DE LAS 21:30 OK", "PISADOR AL AIRE", "SONANDO ESPOTIFAI", "TODO EN ORDEN, PAPU"];
+    let alAire = false, giro = null;
+    botonazo.addEventListener("click", () => {
+      alAire = !alAire;
+      botonazo.classList.toggle("apretado", alAire);
+      clearInterval(giro);
+      if (alAire) {
+        let i = 0;
+        cartelBotonazo.textContent = frases[0];
+        giro = setInterval(() => { i = (i + 1) % frases.length; cartelBotonazo.textContent = frases[i]; }, 1800);
+      } else {
+        cartelBotonazo.textContent = "ESPERANDO AL ÚLTIMO…";
+      }
+    });
+    document.getElementById("indiceMovil").innerHTML = document.getElementById("indice").innerHTML;
+
+    // ---- secciones plegables: se ve el título y se abre con un clic ----
+    const plegables = [...document.querySelectorAll("main section")].filter((s) => s.querySelector(":scope > .cabeza"));
+    function ponerSeccion(s, abierta) {
+      s.classList.toggle("abierta", abierta);
+      const b = s.querySelector(":scope > .cabeza .plegar");
+      b.textContent = abierta ? "Cerrar ▲" : "Abrir ▼";
+      b.setAttribute("aria-expanded", String(abierta));
+    }
+    function abrirSeccion(s) {
+      if (s && s.classList.contains("plegable")) ponerSeccion(s, true);
+    }
+    plegables.forEach((s) => {
+      s.classList.add("plegable");
+      const cabeza = s.querySelector(":scope > .cabeza");
+      const contenido = document.createElement("div");
+      contenido.className = "contenido";
+      contenido.id = s.id + "-contenido";
+      while (cabeza.nextSibling) contenido.appendChild(cabeza.nextSibling);
+      s.appendChild(contenido);
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "plegar";
+      boton.setAttribute("aria-controls", contenido.id);
+      cabeza.appendChild(boton);
+      cabeza.addEventListener("click", () => ponerSeccion(s, !s.classList.contains("abierta")));
+      ponerSeccion(s, false);
+    });
+    document.getElementById("herramientas").hidden = false;
+    document.getElementById("abrirTodo").addEventListener("click", () => plegables.forEach((s) => ponerSeccion(s, true)));
+    document.getElementById("cerrarTodo").addEventListener("click", () => plegables.forEach((s) => ponerSeccion(s, false)));
+    // cualquier link a una sección (índice, «Ver más», etc.) la abre antes de saltar
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (a && a.getAttribute("href").length > 1) abrirSeccion(document.querySelector(a.getAttribute("href")));
+    }, true);
+    if (location.hash) {
+      const destino = document.querySelector(location.hash);
+      if (destino && destino.classList.contains("plegable")) { abrirSeccion(destino); setTimeout(() => destino.scrollIntoView(), 50); }
+    }
+    // al imprimir sale todo abierto
+    let antesDeImprimir = [];
+    window.addEventListener("beforeprint", () => { antesDeImprimir = plegables.map((s) => s.classList.contains("abierta")); plegables.forEach((s) => ponerSeccion(s, true)); });
+    window.addEventListener("afterprint", () => plegables.forEach((s, i) => ponerSeccion(s, antesDeImprimir[i])));
+
+    // ---- dial de FM: una "estación" por sección, la aguja sigue la lectura ----
+    const enlaces = [...document.querySelectorAll("#indice a")];
+    const secciones = enlaces.map((a) => document.querySelector(a.getAttribute("href")));
+    const escala = document.getElementById("escala");
+    const aguja = document.getElementById("aguja");
+    const lcdFrec = document.getElementById("lcdFrec");
+    const lcdSec = document.getElementById("lcdSec");
+    const MIN = 88, MAX = 108;
+    const pos = (f) => ((f - MIN) / (MAX - MIN)) * 100;
+
+    for (let f = MIN; f <= MAX; f += 1) {
+      const t = document.createElement("span");
+      t.className = "tick" + (f % 2 === 0 ? " largo" : "");
+      t.style.left = pos(f) + "%";
+      escala.appendChild(t);
+      if (f % 2 === 0) {
+        const n = document.createElement("span");
+        n.className = "num" + (f % 4 === 0 ? " par" : "");
+        n.style.left = pos(f) + "%";
+        n.textContent = f;
+        escala.appendChild(n);
+      }
+    }
+    const frecDe = (i) => MIN + 0.6 + (i * (MAX - MIN - 1.2)) / (secciones.length - 1);
+    const estaciones = secciones.map((s, i) => {
+      const b = document.createElement("button");
+      b.className = "est";
+      b.style.left = pos(frecDe(i)) + "%";
+      b.setAttribute("aria-label", enlaces[i].textContent);
+      b.innerHTML = '<span class="tip">' + enlaces[i].textContent + "</span>";
+      b.addEventListener("click", () => { abrirSeccion(s); s.scrollIntoView({ behavior: "smooth" }); });
+      escala.appendChild(b);
+      return b;
+    });
+
+    function sintonizar() {
+      const y = window.scrollY + window.innerHeight * 0.35;
+      let i = 0;
+      secciones.forEach((s, k) => { if (s.offsetTop <= y) i = k; });
+      // la aguja se desliza entre la estación actual y la siguiente
+      const s = secciones[i], sig = secciones[i + 1];
+      let f = frecDe(i);
+      if (sig) {
+        const t = Math.min(1, Math.max(0, (y - s.offsetTop) / (sig.offsetTop - s.offsetTop)));
+        f = frecDe(i) + (frecDe(i + 1) - frecDe(i)) * t;
+      }
+      if (window.scrollY < 120) f = MIN;
+      aguja.style.left = "calc(" + pos(f) + "% )";
+      lcdFrec.textContent = f.toFixed(1);
+      lcdSec.textContent = window.scrollY < 120 ? "EZradio · manual" : enlaces[i].textContent;
+      enlaces.forEach((a, k) => a.classList.toggle("activo", k === i && window.scrollY >= 120));
+      estaciones.forEach((e, k) => e.classList.toggle("activa", k === i && window.scrollY >= 120));
+    }
+    window.addEventListener("scroll", sintonizar, { passive: true });
+    window.addEventListener("resize", sintonizar);
+    sintonizar();
+
+    // ---- capturas: clic para ampliar ----
+    const visor = document.getElementById("visor");
+    const visorImg = visor.querySelector("img");
+    document.querySelectorAll("a.monitor").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        visorImg.src = a.getAttribute("href");
+        visorImg.alt = a.querySelector("img").alt;
+        visor.classList.add("abierto");
+      });
+    });
+    const cerrar = () => visor.classList.remove("abierto");
+    visor.addEventListener("click", cerrar);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+  </script>
+</body>
+</html>
