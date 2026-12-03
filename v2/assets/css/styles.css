@@ -362,7 +362,7 @@ p a:not(.button),
   height: 38px;
   place-items: center;
   color: transparent;
-  background: var(--lime) url("../brand/civiq-mark.svg") center / cover no-repeat;
+  background: var(--lime) url("/civiq/assets/brand/civiq-mark.svg") center / cover no-repeat;
   border-radius: 10px;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -539,7 +539,7 @@ p a:not(.button),
 .ez-demo-controls span { display: block; margin-top: 18px; padding: 9px; border-radius: 9px; background: rgba(9,11,14,.07); font-size: .7rem; }
 
 .ez-demo-canvas { padding: clamp(18px,4vw,42px); }
-.ez-demo-art { display:flex; min-height: 100%; flex-direction:column; justify-content:space-between; padding: clamp(28px,5vw,58px); border-radius:20px; color:white; background: linear-gradient(145deg,rgba(5,13,22,.2),rgba(5,13,22,.84)), url("../hero/costa-calamuchita.jpg") center/cover; }
+.ez-demo-art { display:flex; min-height: 100%; flex-direction:column; justify-content:space-between; padding: clamp(28px,5vw,58px); border-radius:20px; color:white; background: linear-gradient(145deg,rgba(5,13,22,.2),rgba(5,13,22,.84)), url("/civiq/assets/hero/costa-calamuchita.jpg") center/cover; }
 .ez-demo-art small { font-size:.7rem; letter-spacing:.13em; text-transform:uppercase; }
 .ez-demo-art h3 { max-width:390px; font:600 clamp(2.2rem,5vw,4.5rem)/.92 var(--font-display); letter-spacing:-.06em; }
 .ez-demo-art p { max-width:360px; margin-top:18px; }
@@ -1220,7 +1220,7 @@ p a:not(.button),
   color: white;
   background:
     linear-gradient(155deg, rgba(9, 11, 9, 0.08), rgba(9, 11, 9, 0.42)),
-    url("../hero/costa-calamuchita.jpg") center / cover;
+    url("/civiq/assets/hero/costa-calamuchita.jpg") center / cover;
 }
 
 .ezpost-artboard small {

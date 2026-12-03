@@ -176,7 +176,7 @@
   const root = el("div", "sitio-chat");
   const fab = el("button", "sitio-chat__fab", {
     type: "button",
-    "aria-label": "Abrir el asistente",
+    "aria-label": CFG.etiquetaBurbuja + ": abrir el asistente",
     "aria-expanded": "false",
     "aria-controls": "sitio-chat-panel",
   });
@@ -352,7 +352,7 @@
     panel.hidden = !open;
     root.classList.toggle("is-open", open);
     fab.setAttribute("aria-expanded", String(open));
-    fab.setAttribute("aria-label", open ? "Cerrar el asistente" : "Abrir el asistente");
+    fab.setAttribute("aria-label", CFG.etiquetaBurbuja + (open ? ": cerrar el asistente" : ": abrir el asistente"));
     document.documentElement.classList.toggle("sitio-chat-lock", open && mobileQuery.matches);
     syncViewport();
     if (open) {
